@@ -73,8 +73,8 @@ Print a single record — its values and TTL:
 gandi dns get example.com A www
 ```
 
-A record that doesn't exist is not an error: the command says so and exits with
-code 0.
+If the record doesn't exist, the command says so and exits with code 0. With
+`--json`, it is an error instead: `{ "error": "…" }` on stderr and exit code 1.
 
 **Requires:** the **Manage technical configuration** (`domain:tech`) permission
 on your token.

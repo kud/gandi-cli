@@ -44,8 +44,7 @@ gandi dns delete example.com A www --json --yes
 `--json` mode or not, so an automated run can never delete something by accident.
 
 The exit code is 0 on success and 1 on failure. Check it before parsing stderr: a
-mistyped command, or a missing token on some commands, prints plain text there
-rather than JSON.
+mistyped command prints plain text there rather than JSON.
 
 ## 🧭 Where to go next
 

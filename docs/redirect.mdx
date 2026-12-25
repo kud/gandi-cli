@@ -53,8 +53,9 @@ gandi redirect update example.com www --protocol httpsonly
 | `--protocol <protocol>`        | `http`, `https`, or `httpsonly`                               |
 | `--override` / `--no-override` | Overwrite a conflicting DNS record, or fail rather than do so |
 
-The target is optional, but pass at least one thing to change. The source host
-cannot be changed: delete the redirect and add a new one instead.
+The target is optional, but pass at least one thing to change: without any, the
+command sends nothing and exits with code 1. The source host cannot be changed:
+delete the redirect and add a new one instead.
 
 ## 🗑️ Delete a redirect
 

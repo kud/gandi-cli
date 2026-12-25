@@ -71,7 +71,8 @@ gandi domain autorenew example.com on
 gandi domain autorenew example.com off
 ```
 
-Only the exact word `on` turns it on; any other value turns it off.
+Only the exact words `on` and `off` are accepted. Anything else is refused with
+exit code 1, and nothing is changed.
 
 **Requires:** the **View and renew domains** (`domain:renew`) permission on your
 token.
