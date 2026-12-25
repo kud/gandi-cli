@@ -65,7 +65,10 @@ const execute = (
     render(ink())
     return
   }
-  fetch()
+  // Called inside the chain so a synchronous throw (getApiKey without a token)
+  // is reported as JSON too.
+  Promise.resolve()
+    .then(fetch)
     .then((data) =>
       process.stdout.write(
         JSON.stringify(data ?? { ok: true }, null, 2) + "\n",
@@ -77,6 +80,15 @@ const execute = (
       )
       process.exitCode = 1
     })
+}
+
+// Reject invalid input before any request, in the same shape as other failures.
+const refuse = (message: string) => {
+  const error = new Error(message)
+  execute(
+    () => Promise.reject(error),
+    () => <CommandError error={error} />,
+  )
 }
 
 const program = new Command()
@@ -152,6 +164,10 @@ domain
   .command("autorenew <domain> <state>")
   .description("Turn auto-renew on or off")
   .action((d: string, state: string) => {
+    if (state !== "on" && state !== "off") {
+      refuse(`Invalid state "${state}" — use on or off`)
+      return
+    }
     const enabled = state === "on"
     execute(
       async () => {
@@ -238,7 +254,12 @@ dns
   .description("Show a single DNS record")
   .action((d: string, type: string, name: string) =>
     execute(
-      () => getDnsRecord(getApiKey(), d, type, name),
+      async () => {
+        const record = await getDnsRecord(getApiKey(), d, type, name)
+        if (record === null)
+          throw new Error(`No ${type} record found for ${name} on ${d}.`)
+        return record
+      },
       () => <DnsGet domain={d} type={type} name={name} />,
     ),
   )
@@ -339,13 +360,15 @@ redirect
         ...(opts.protocol !== undefined && { protocol: opts.protocol }),
         ...(opts.override !== undefined && { override: opts.override }),
       }
+      if (Object.keys(patch).length === 0) {
+        refuse(
+          "Nothing to update — pass a target URL, --type, --protocol, or --override",
+        )
+        return
+      }
       const host = toRedirectHost(d, source)
       execute(
         async () => {
-          if (Object.keys(patch).length === 0)
-            throw new Error(
-              "Nothing to update — pass a target URL, --type, --protocol, or --override",
-            )
           await updateRedirect(getApiKey(), d, source, patch)
           return { ok: true, host, ...patch }
         },
